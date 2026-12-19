@@ -32,6 +32,7 @@ interface ApiSuccessBody<T> {
   success: true;
   message: string;
   data: T;
+  meta?: Record<string, unknown>;
 }
 
 export class ApiError extends Error {
@@ -152,8 +153,24 @@ export const apiRequest = async <T>(path: string, init?: RequestInit): Promise<T
   return body.data;
 };
 
-/** For list endpoints that return `pagination` (and sometimes `summary`) beside `data`. */
+/** For list endpoints whose `meta` carries pagination (and sometimes `summary`). */
 export const apiRequestPaginated = async <T, S = undefined>(path: string): Promise<Paginated<T, S>> => {
-  const body = (await authedSend<T[]>(path)) as ApiSuccessBody<T[]> & Paginated<T, S>;
-  return { data: body.data, pagination: body.pagination, summary: body.summary };
+  const body = await authedSend<T[]>(path);
+  const meta = body.meta as Partial<Pagination> & { summary?: S } | undefined;
+
+  if (
+    !meta ||
+    typeof meta.page !== "number" ||
+    typeof meta.limit !== "number" ||
+    typeof meta.total !== "number" ||
+    typeof meta.totalPages !== "number"
+  ) {
+    throw new ApiError(502, "The API response did not include pagination metadata.", "INVALID_RESPONSE");
+  }
+
+  return {
+    data: body.data,
+    pagination: { page: meta.page, limit: meta.limit, total: meta.total, totalPages: meta.totalPages },
+    summary: meta.summary,
+  };
 };
