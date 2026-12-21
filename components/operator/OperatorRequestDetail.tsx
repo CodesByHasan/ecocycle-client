@@ -15,8 +15,8 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { apiErrorMessage, apiRequest } from "@/lib/api";
-import type { RequestDetail } from "@/lib/api-types";
-import { formatBDT, roundMoney, todayInDhaka } from "@/lib/format";
+import type { RecyclingCenterItem, RequestDetail } from "@/lib/api-types";
+import { formatBDT, formatKg, roundMoney, todayInDhaka } from "@/lib/format";
 import { useApiResource } from "@/lib/list-query";
 import { TIME_SLOTS } from "@/lib/request-ui";
 
@@ -188,6 +188,139 @@ function CollectCard({ request, onDone }: { request: RequestDetail; onDone: () =
   );
 }
 
+function RecyclingCard({ request, onDone }: { request: RequestDetail; onDone: () => void }) {
+  const centersRes = useApiResource<RecyclingCenterItem[]>("/recycling-centers", { public: true });
+  const [recycledWeight, setRecycledWeight] = useState("");
+  const [centerId, setCenterId] = useState("");
+  const [notes, setNotes] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [confirming, setConfirming] = useState(false);
+  const [pending, setPending] = useState(false);
+
+  const totalActualKg = request.totalActualKg ?? 0;
+  const numericWeight = recycledWeight.trim() === "" ? Number.NaN : Number(recycledWeight);
+  const safeRecycled = Number.isFinite(numericWeight) ? Math.min(Math.max(numericWeight, 0), totalActualKg) : 0;
+  const nonRecycled = roundMoney(Math.max(totalActualKg - safeRecycled, 0));
+  const percent = totalActualKg > 0 ? Math.round((safeRecycled / totalActualKg) * 100) : 0;
+  const selectedCenter = centersRes.data?.find((center) => center._id === centerId);
+
+  const review = () => {
+    const found: Record<string, string> = {};
+    if (!Number.isFinite(numericWeight) || numericWeight < 0) {
+      found.recycledWeightKg = "Enter the recycled weight (0 or more).";
+    } else if (numericWeight > totalActualKg) {
+      found.recycledWeightKg = `Cannot exceed the collected weight (${formatKg(totalActualKg)}).`;
+    }
+    if (!centerId) found.centerId = "Select a recycling center.";
+    else if (centersRes.data && !selectedCenter) found.centerId = "Select an active recycling center.";
+    if (notes.length > 500) found.notes = "Notes must be 500 characters or fewer.";
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      toast.error("Please fix the highlighted fields before completing the request.");
+      return;
+    }
+    setConfirming(true);
+  };
+
+  const recycle = async () => {
+    setPending(true);
+    try {
+      await apiRequest(`/operator/requests/${request._id}/recycle`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          recycledWeightKg: Number(numericWeight),
+          centerId,
+          ...(notes.trim() ? { notes: notes.trim() } : {}),
+        }),
+      });
+      toast.success("Recycling recorded. The request is now complete.");
+      setConfirming(false);
+      onDone();
+    } catch (error) {
+      toast.error(apiErrorMessage(error));
+      setConfirming(false);
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <h2 className="text-sm font-semibold text-slate-900">Process recycling</h2>
+      <p className="mt-1 text-xs text-slate-500">
+        Payment is received. Record how much of the collected waste was recycled and where it was processed.
+      </p>
+
+      <div className="mt-4 space-y-3">
+        <Field
+          id="recycled-weight"
+          label="Recycled weight (kg)"
+          error={errors.recycledWeightKg}
+          hint={`Collected weight: ${formatKg(totalActualKg)}. The rest is recorded as non-recycled.`}
+        >
+          <Input
+            id="recycled-weight"
+            type="number"
+            inputMode="decimal"
+            step="0.01"
+            min="0"
+            max={totalActualKg}
+            value={recycledWeight}
+            onChange={(event) => setRecycledWeight(event.target.value)}
+            aria-invalid={!!errors.recycledWeightKg}
+          />
+        </Field>
+
+        <Field id="recycling-center" label="Recycling center" error={errors.centerId} hint={centersRes.error ?? undefined}>
+          <Select id="recycling-center" value={centerId} onChange={(event) => setCenterId(event.target.value)} disabled={centersRes.loading}>
+            <option value="">{centersRes.loading ? "Loading centers..." : "Select a recycling center"}</option>
+            {(centersRes.data ?? []).map((center) => (
+              <option key={center._id} value={center._id}>
+                {center.name} — {center.city}
+              </option>
+            ))}
+          </Select>
+        </Field>
+
+        <Field id="recycling-notes" label="Processing notes (optional)" error={errors.notes}>
+          <Textarea id="recycling-notes" value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500} />
+        </Field>
+
+        <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
+          <div className="flex items-center justify-between gap-3 text-xs">
+            <span className="text-slate-500">Recycling summary preview</span>
+            <span className="font-semibold text-emerald-700">{percent}% recycled</span>
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200">
+            <div className="h-full rounded-full bg-emerald-600" style={{ width: `${percent}%` }} />
+          </div>
+          <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs">
+            <span className="font-medium text-emerald-700">Recycled {formatKg(safeRecycled)}</span>
+            <span className="text-slate-500">Non-recycled {formatKg(nonRecycled)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-4 flex justify-end">
+        <Button type="button" onClick={review} className="bg-emerald-600 text-white hover:bg-emerald-700">
+          Review &amp; complete request
+        </Button>
+      </div>
+
+      {confirming ? (
+        <ConfirmDialog
+          title="Complete recycling processing"
+          message={`Record ${formatKg(safeRecycled)} recycled and ${formatKg(nonRecycled)} non-recycled${selectedCenter ? ` at ${selectedCenter.name}` : ""}? The request will be marked COMPLETED and cannot be changed.`}
+          confirmLabel="Complete request"
+          pending={pending}
+          onConfirm={recycle}
+          onCancel={() => setConfirming(false)}
+        />
+      ) : null}
+    </section>
+  );
+}
+
 export function OperatorRequestDetail({ id }: { id: string }) {
   const { data, error, loading, reload } = useApiResource<RequestDetail>(`/operator/requests/${id}`);
 
@@ -196,6 +329,7 @@ export function OperatorRequestDetail({ id }: { id: string }) {
 
   const canSchedule = data.status === "APPROVED" || data.status === "SCHEDULED";
   const canCollect = data.status === "SCHEDULED";
+  const canRecycle = data.status === "PAID";
 
   return (
     <div className="space-y-4">
@@ -205,10 +339,11 @@ export function OperatorRequestDetail({ id }: { id: string }) {
 
       <RequestDetailView request={data} viewer="OPERATOR" />
 
-      {canSchedule ? (
+      {canSchedule || canRecycle ? (
         <div className="grid gap-4 lg:grid-cols-2">
-          <ScheduleCard request={data} onDone={reload} />
+          {canSchedule ? <ScheduleCard request={data} onDone={reload} /> : null}
           {canCollect ? <CollectCard key={data.updatedAt} request={data} onDone={reload} /> : null}
+          {canRecycle ? <RecyclingCard key={data.updatedAt} request={data} onDone={reload} /> : null}
         </div>
       ) : null}
     </div>

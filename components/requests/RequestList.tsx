@@ -65,7 +65,7 @@ export function RequestList({ variant, apiPath, detailBase }: Props) {
       cell: (row) => (
         <div className="flex flex-wrap justify-end gap-1.5 lg:justify-start">
           <RequestStatusBadge status={row.status} />
-          {variant === "ADMIN" ? <PaymentStatusBadge status={row.paymentStatus} /> : null}
+          <PaymentStatusBadge status={row.paymentStatus} />
         </div>
       ),
     },
