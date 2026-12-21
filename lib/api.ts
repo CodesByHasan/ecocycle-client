@@ -33,6 +33,7 @@ interface ApiSuccessBody<T> {
   message: string;
   data: T;
   meta?: Record<string, unknown>;
+  pagination?: Pagination;
 }
 
 export class ApiError extends Error {
@@ -153,24 +154,44 @@ export const apiRequest = async <T>(path: string, init?: RequestInit): Promise<T
   return body.data;
 };
 
-/** For list endpoints whose `meta` carries pagination (and sometimes `summary`). */
+/** For list endpoints whose response carries pagination (and sometimes `summary`). */
 export const apiRequestPaginated = async <T, S = undefined>(path: string): Promise<Paginated<T, S>> => {
   const body = await authedSend<T[]>(path);
-  const meta = body.meta as Partial<Pagination> & { summary?: S } | undefined;
+  const pagination = body.pagination ?? (body.meta as Partial<Pagination> | undefined);
+  const summary = (body.meta as { summary?: S } | undefined)?.summary;
 
   if (
-    !meta ||
-    typeof meta.page !== "number" ||
-    typeof meta.limit !== "number" ||
-    typeof meta.total !== "number" ||
-    typeof meta.totalPages !== "number"
+    !pagination ||
+    typeof pagination.page !== "number" ||
+    typeof pagination.limit !== "number" ||
+    typeof pagination.total !== "number" ||
+    typeof pagination.totalPages !== "number"
   ) {
     throw new ApiError(502, "The API response did not include pagination metadata.", "INVALID_RESPONSE");
   }
 
   return {
     data: body.data,
-    pagination: { page: meta.page, limit: meta.limit, total: meta.total, totalPages: meta.totalPages },
-    summary: meta.summary,
+    pagination: {
+      page: pagination.page,
+      limit: pagination.limit,
+      total: pagination.total,
+      totalPages: pagination.totalPages,
+    },
+    summary,
   };
+};
+
+export const apiErrorMessage = (error: unknown): string => {
+  if (error instanceof ApiError) return error.details[0]?.message ?? error.message;
+  return "Something went wrong. Please try again.";
+};
+
+export type UploadPurpose = "category" | "waste" | "proof" | "profile";
+
+/** Uploads one image through the API (type and size are validated on both sides). */
+export const uploadImage = (file: File, purpose: UploadPurpose) => {
+  const body = new FormData();
+  body.append("file", file);
+  return apiRequest<{ url: string; publicId: string }>(`/uploads/image?purpose=${purpose}`, { method: "POST", body });
 };
