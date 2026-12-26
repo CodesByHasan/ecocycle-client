@@ -4,6 +4,7 @@ import { Recycle } from "lucide-react";
 import { UserMenu } from "@/components/landing/UserMenu";
 import type { SessionUser } from "@/lib/session";
 import { ROLE_LABELS } from "@/lib/roles";
+import { NotificationBell } from "./NotificationBell";
 import { SidebarNav } from "./SidebarNav";
 
 export function DashboardShell({ user, children }: { user: SessionUser; children: ReactNode }) {
@@ -20,7 +21,10 @@ export function DashboardShell({ user, children }: { user: SessionUser; children
               {ROLE_LABELS[user.role]}
             </span>
           </Link>
-          <UserMenu user={{ name: user.name, email: user.email, image: user.image, role: user.role }} />
+          <div className="flex items-center gap-2">
+            <NotificationBell role={user.role} />
+            <UserMenu user={{ name: user.name, email: user.email, image: user.image, role: user.role }} />
+          </div>
         </div>
       </header>
 
