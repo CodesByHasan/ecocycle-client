@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Assigned requests" };
 export default function OperatorRequestsPage() {
   return (
     <div>
-      <PageHeader title="Assigned requests" description="Schedule pickups, record collected waste and review the fee for each request assigned to you." />
+      <PageHeader title="Assigned requests" description="Collection requests assigned to you by an admin. You only see your own work." />
       <Suspense fallback={<TableSkeleton />}>
         <RequestList variant="OPERATOR" apiPath="/operator/requests" detailBase="/operator/requests" />
       </Suspense>

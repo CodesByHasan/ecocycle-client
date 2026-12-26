@@ -20,6 +20,16 @@ import { formatBDT, roundMoney, todayInDhaka } from "@/lib/format";
 import { useApiResource } from "@/lib/list-query";
 import { TIME_SLOTS } from "@/lib/request-ui";
 
+function Card({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-sm sm:p-5">
+      <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
+      <p className="mt-0.5 text-xs text-slate-500">{description}</p>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
 function ScheduleCard({ request, onDone }: { request: RequestDetail; onDone: () => void }) {
   const [date, setDate] = useState(request.schedule?.date ?? request.pickup.preferredDate);
   const [timeSlot, setTimeSlot] = useState(request.schedule?.timeSlot ?? request.pickup.preferredTimeSlot);
@@ -30,30 +40,26 @@ function ScheduleCard({ request, onDone }: { request: RequestDetail; onDone: () 
       toast.error("Choose today or a future date.");
       return;
     }
-    if (!timeSlot) {
-      toast.error("Choose a time slot.");
-      return;
-    }
+
     setPending(true);
     try {
-      await apiRequest(`/operator/requests/${request._id}/schedule`, {
-        method: "PATCH",
-        body: JSON.stringify({ date, timeSlot }),
-      });
-      toast.success(request.status === "SCHEDULED" ? "Pickup schedule updated." : "Pickup scheduled.");
+      await apiRequest(`/operator/requests/${request._id}/schedule`, { method: "PATCH", body: JSON.stringify({ date, timeSlot }) });
+      toast.success("Pickup schedule confirmed.");
       onDone();
     } catch (error) {
       toast.error(apiErrorMessage(error));
+      onDone();
     } finally {
       setPending(false);
     }
   };
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h2 className="text-sm font-semibold text-slate-900">Pickup schedule</h2>
-      <p className="mt-1 text-xs text-slate-500">Confirm or update a convenient pickup date with the customer.</p>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+    <Card
+      title={request.status === "SCHEDULED" ? "Update pickup schedule" : "Confirm pickup schedule"}
+      description={`Customer preference: ${request.pickup.preferredDate}, ${request.pickup.preferredTimeSlot}`}
+    >
+      <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <Field id="schedule-date" label="Pickup date">
           <Input id="schedule-date" type="date" min={todayInDhaka()} value={date} onChange={(event) => setDate(event.target.value)} />
         </Field>
@@ -64,127 +70,116 @@ function ScheduleCard({ request, onDone }: { request: RequestDetail; onDone: () 
             ))}
           </Select>
         </Field>
-      </div>
-      <div className="mt-4 flex justify-end">
         <Button type="button" disabled={pending} onClick={submit} className="bg-emerald-600 text-white hover:bg-emerald-700">
           {pending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-          {pending ? "Saving..." : request.status === "SCHEDULED" ? "Update schedule" : "Confirm schedule"}
+          Save schedule
         </Button>
       </div>
-    </section>
+    </Card>
   );
 }
 
 function CollectCard({ request, onDone }: { request: RequestDetail; onDone: () => void }) {
-  const [weights, setWeights] = useState<Record<string, string>>(() =>
-    Object.fromEntries(request.items.map((item) => [item.categoryId, String(item.actualWeightKg ?? item.estimatedWeightKg)]))
-  );
-  const [notes, setNotes] = useState(request.collectionDetails?.notes ?? "");
-  const [proofImageUrl, setProofImageUrl] = useState<string | null>(request.collectionDetails?.proofImageUrl ?? null);
+  const [weights, setWeights] = useState<Record<string, string>>(() => Object.fromEntries(request.items.map((item) => [item.categoryId, ""])));
+  const [notes, setNotes] = useState("");
+  const [proof, setProof] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
 
-  const parsedItems = request.items.map((item) => ({
-    item,
-    weight: Number(weights[item.categoryId]),
-  }));
-  const previewFee = roundMoney(
-    parsedItems.reduce((sum, { item, weight }) => {
-      const safeWeight = Number.isFinite(weight) && weight > 0 ? weight : 0;
-      return sum + roundMoney(safeWeight * item.pricePerKg);
-    }, 0)
+  // Preview only: the backend recalculates the real final fee from the saved prices.
+  const preview = roundMoney(
+    request.items.reduce((sum, item) => sum + roundMoney((Number(weights[item.categoryId]) || 0) * item.pricePerKg), 0)
   );
 
-  const review = () => {
+  const validate = (): boolean => {
     const found: Record<string, string> = {};
-    for (const { item, weight } of parsedItems) {
-      if (!Number.isFinite(weight) || weight <= 0) found[item.categoryId] = "Enter a weight greater than 0 kg.";
-      else if (weight > 10000) found[item.categoryId] = "Weight is too large.";
+    for (const item of request.items) {
+      const value = Number(weights[item.categoryId]);
+      if (!weights[item.categoryId] || !Number.isFinite(value) || value <= 0) found[item.categoryId] = "Enter the actual weight (greater than 0).";
+      else if (value > 10000) found[item.categoryId] = "Weight is too large.";
     }
     if (notes.length > 500) found.notes = "Notes must be 500 characters or fewer.";
     setErrors(found);
-    if (Object.keys(found).length > 0) {
-      toast.error("Please fix the highlighted fields before recording the collection.");
-      return;
-    }
-    setConfirming(true);
+    return Object.keys(found).length === 0;
   };
 
-  const collect = async () => {
+  const submit = async () => {
     setPending(true);
     try {
       await apiRequest(`/operator/requests/${request._id}/collect`, {
         method: "PATCH",
         body: JSON.stringify({
-          items: request.items.map((item) => ({
-            categoryId: item.categoryId,
-            actualWeightKg: Number(weights[item.categoryId]),
-          })),
+          items: request.items.map((item) => ({ categoryId: item.categoryId, actualWeightKg: Number(weights[item.categoryId]) })),
           ...(notes.trim() ? { notes: notes.trim() } : {}),
-          ...(proofImageUrl ? { proofImageUrl } : {}),
+          ...(proof ? { proofImageUrl: proof } : {}),
         }),
       });
-      toast.success("Collection recorded. The final fee is ready for payment.");
-      setConfirming(false);
-      onDone();
+      toast.success("Collection recorded. The final fee was sent to the customer.");
     } catch (error) {
       toast.error(apiErrorMessage(error));
-      setConfirming(false);
     } finally {
       setPending(false);
+      setConfirming(false);
+      onDone();
     }
   };
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h2 className="text-sm font-semibold text-slate-900">Record collection</h2>
-      <p className="mt-1 text-xs text-slate-500">Enter the actual weight of each category. The final fee is calculated by the server from these weights and the prices saved on the request.</p>
-
-      <div className="mt-4 space-y-3">
+    <Card title="Record collected waste" description="Enter the actual weight for each category. The final fee is calculated by the server from the prices saved on this request.">
+      <div className="space-y-4">
         {request.items.map((item) => (
-          <Field key={item.categoryId} id={`actual-${item.categoryId}`} label={`${item.categoryName} — actual weight (kg)`} error={errors[item.categoryId]} hint={`Saved price: ${formatBDT(item.pricePerKg)} / kg`}>
+          <Field
+            key={item.categoryId}
+            id={`weight-${item.categoryId}`}
+            label={`${item.categoryName} — actual weight (kg)`}
+            hint={`Estimated ${item.estimatedWeightKg} kg · ${formatBDT(item.pricePerKg)} / kg`}
+            error={errors[item.categoryId]}
+          >
             <Input
-              id={`actual-${item.categoryId}`}
+              id={`weight-${item.categoryId}`}
               type="number"
               inputMode="decimal"
               step="0.01"
               min="0.01"
-              value={weights[item.categoryId] ?? ""}
+              value={weights[item.categoryId]}
               onChange={(event) => setWeights((current) => ({ ...current, [item.categoryId]: event.target.value }))}
               aria-invalid={!!errors[item.categoryId]}
             />
           </Field>
         ))}
 
-        <Field id="collection-notes" label="Collection notes (optional)" error={errors.notes}>
-          <Textarea id="collection-notes" value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500} />
+        <Field id="notes" label="Collection notes (optional)" error={errors.notes}>
+          <Textarea id="notes" value={notes} onChange={(event) => setNotes(event.target.value)} />
         </Field>
 
-        <ImageUploadField label="Collection proof photo" purpose="proof" optional value={proofImageUrl} onChange={setProofImageUrl} />
-      </div>
+        <ImageUploadField label="Collection proof photo" purpose="proof" optional value={proof} onChange={setProof} />
 
-      <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-xs text-slate-500">Calculated final fee</p>
-          <p className="text-lg font-bold text-slate-900">{formatBDT(previewFee)}</p>
+        <div className="flex flex-col gap-3 border-t border-emerald-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-slate-600">
+            Estimated final fee: <span className="text-base font-bold text-slate-900">{formatBDT(preview)}</span>
+          </p>
+          <Button
+            type="button"
+            onClick={() => validate() && setConfirming(true)}
+            className="bg-emerald-600 text-white hover:bg-emerald-700"
+          >
+            Submit collection
+          </Button>
         </div>
-        <Button type="button" onClick={review} className="bg-emerald-600 text-white hover:bg-emerald-700">
-          Review &amp; record collection
-        </Button>
       </div>
 
       {confirming ? (
         <ConfirmDialog
-          title="Confirm waste collection"
-          message={`Record actual weights and calculate the final fee of ${formatBDT(previewFee)}? Collection details cannot be edited after this step.`}
-          confirmLabel="Record collection"
+          title="Submit collection?"
+          message="The actual weights cannot be changed afterwards. The final fee will be calculated and the customer will be asked to pay."
+          confirmLabel="Submit"
           pending={pending}
-          onConfirm={collect}
+          onConfirm={submit}
           onCancel={() => setConfirming(false)}
         />
       ) : null}
-    </section>
+    </Card>
   );
 }
 
@@ -194,23 +189,16 @@ export function OperatorRequestDetail({ id }: { id: string }) {
   if (loading) return <TableSkeleton rows={5} />;
   if (error || !data) return <ErrorState message={error ?? "Request not found."} onRetry={reload} />;
 
-  const canSchedule = data.status === "APPROVED" || data.status === "SCHEDULED";
-  const canCollect = data.status === "SCHEDULED";
-
   return (
     <div className="space-y-4">
       <Link href="/operator/requests" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900">
         <ArrowLeft className="size-4" aria-hidden="true" /> Back to assigned requests
       </Link>
 
-      <RequestDetailView request={data} viewer="OPERATOR" />
+      {data.status === "APPROVED" || data.status === "SCHEDULED" ? <ScheduleCard key={data.updatedAt} request={data} onDone={reload} /> : null}
+      {data.status === "SCHEDULED" ? <CollectCard key={`collect-${data.updatedAt}`} request={data} onDone={reload} /> : null}
 
-      {canSchedule ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <ScheduleCard request={data} onDone={reload} />
-          {canCollect ? <CollectCard key={data.updatedAt} request={data} onDone={reload} /> : null}
-        </div>
-      ) : null}
+      <RequestDetailView request={data} viewer="OPERATOR" />
     </div>
   );
 }
