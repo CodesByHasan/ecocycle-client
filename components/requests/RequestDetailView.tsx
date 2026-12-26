@@ -108,7 +108,34 @@ export function RequestDetailView({ request, viewer, actions }: { request: Reque
           ) : null}
 
           <InfoCard title="Recycling summary">
-            <p className="text-slate-500">The recycled and non-recycled quantities appear here after the waste has been processed.</p>
+            {request.recycling.length === 0 || request.recycling.every((record) => record.status === "PENDING") ? (
+              <p className="text-slate-500">The recycled and non-recycled quantities appear here after the waste has been processed.</p>
+            ) : (
+              <div className="-mx-4 overflow-x-auto px-4">
+                <table className="w-full min-w-[30rem] text-left text-sm">
+                  <thead className="text-xs tracking-wide text-slate-500 uppercase">
+                    <tr>
+                      <th className="py-2 pr-3 font-semibold">Category</th>
+                      <th className="py-2 pr-3 font-semibold">Collected</th>
+                      <th className="py-2 pr-3 font-semibold">Recyclable</th>
+                      <th className="py-2 pr-3 font-semibold">Non-recyclable</th>
+                      <th className="py-2 font-semibold">Center</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {request.recycling.map((record) => (
+                      <tr key={record.categoryId}>
+                        <td className="py-2.5 pr-3 font-medium text-slate-900">{record.categoryName}</td>
+                        <td className="py-2.5 pr-3">{formatKg(record.actualWeightKg)}</td>
+                        <td className="py-2.5 pr-3 text-emerald-700">{record.status === "PROCESSED" ? formatKg(record.recyclableKg) : "Pending"}</td>
+                        <td className="py-2.5 pr-3">{record.status === "PROCESSED" ? formatKg(record.nonRecyclableKg) : "Pending"}</td>
+                        <td className="py-2.5 text-slate-600">{record.centerName ?? "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </InfoCard>
         </div>
 
