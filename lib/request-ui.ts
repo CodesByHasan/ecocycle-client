@@ -1,4 +1,4 @@
-import type { PaymentStatus, RequestStatus } from "./api-types";
+import type { PaymentAttemptStatus, PaymentStatus, RequestStatus } from "./api-types";
 
 export const TIME_SLOTS = ["08:00-12:00", "12:00-16:00", "16:00-20:00"] as const;
 
@@ -56,3 +56,21 @@ export const SORT_OPTIONS: [string, string][] = [
   ["pickup.preferredDate", "Pickup date (earliest)"],
   ["-pickup.preferredDate", "Pickup date (latest)"],
 ];
+
+export const ATTEMPT_STATUS_LABELS: Record<PaymentAttemptStatus, string> = {
+  PENDING: "Pending",
+  PAID: "Paid",
+  FAILED: "Failed",
+  CANCELLED: "Cancelled",
+  EXPIRED: "Expired",
+};
+
+export const ATTEMPT_STATUS_STYLES: Record<PaymentAttemptStatus, string> = {
+  PENDING: "border-amber-200 bg-amber-50 text-amber-700",
+  PAID: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  FAILED: "border-rose-200 bg-rose-50 text-rose-700",
+  CANCELLED: "border-slate-200 bg-slate-100 text-slate-600",
+  EXPIRED: "border-slate-200 bg-slate-100 text-slate-600",
+};
+
+export const ATTEMPT_STATUS_OPTIONS = Object.entries(ATTEMPT_STATUS_LABELS) as [PaymentAttemptStatus, string][];

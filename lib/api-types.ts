@@ -104,6 +104,95 @@ export interface RequestDetail {
   collectionDetails: { collectedAt: string; notes: string | null; proofImageUrl: string | null } | null;
   rejectionReason: string | null;
   statusHistory: { status: RequestStatus; at: string; byRole: string; note: string | null }[];
+  recycling: RecyclingRecord[];
   createdAt: string;
   updatedAt: string;
+}
+
+export type PaymentAttemptStatus = "PENDING" | "PAID" | "FAILED" | "CANCELLED" | "EXPIRED";
+
+export interface PaymentView {
+  _id: string;
+  requestId: string;
+  requestNumber: string;
+  transactionId: string;
+  amount: number;
+  currency: string;
+  method: string | null;
+  status: PaymentAttemptStatus;
+  attemptNumber: number;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+export interface RecyclingRecord {
+  categoryId: string;
+  categoryName: string;
+  actualWeightKg: number;
+  recyclableKg: number | null;
+  nonRecyclableKg: number | null;
+  centerName: string | null;
+  notes: string | null;
+  status: "PENDING" | "PROCESSED";
+  processedAt: string | null;
+}
+
+export interface RecyclingCenter {
+  _id: string;
+  name: string;
+  city: string;
+  address: string;
+}
+
+export interface RecyclingListItem extends RequestListItem {
+  recycling: { processed: number; total: number };
+}
+
+export interface NotificationItem {
+  _id: string;
+  type: string;
+  title: string;
+  message: string;
+  requestId: string | null;
+  isRead: boolean;
+  createdAt: string | null;
+}
+
+export interface NamedValue {
+  name: string;
+  value: number;
+}
+
+export interface CustomerDashboard {
+  cards: { totalRequests: number; pending: number; scheduled: number; completedCollections: number; totalWasteKg: number; totalPaid: number };
+  statusOverview: { status: RequestStatus; count: number }[];
+  recent: RequestListItem[];
+}
+
+export interface OperatorDashboard {
+  cards: { totalAssigned: number; newAssigned: number; scheduled: number; collected: number; completed: number; totalCollectedKg: number };
+  monthly: { month: string; requests: number }[];
+  categories: NamedValue[];
+  statusOverview: { status: RequestStatus; count: number }[];
+}
+
+export interface AdminDashboard {
+  cards: {
+    totalCustomers: number;
+    totalOperators: number;
+    totalRequests: number;
+    pending: number;
+    scheduled: number;
+    completed: number;
+    totalWasteKg: number;
+    totalRecycledKg: number;
+    totalRevenue: number;
+  };
+  monthlyRequests: { month: string; requests: number }[];
+  monthlyRevenue: { month: string; revenue: number }[];
+  categories: NamedValue[];
+  recycling: NamedValue[];
+  statusDistribution: NamedValue[];
+  areaWise: { area: string; city: string; requests: number; kg: number }[];
+  centers: { name: string; processedKg: number; recyclableKg: number; records: number; rate: number }[];
 }
