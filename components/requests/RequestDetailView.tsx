@@ -26,9 +26,6 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
 
 export function RequestDetailView({ request, viewer, actions }: { request: RequestDetail; viewer: Viewer; actions?: ReactNode }) {
   const collected = request.items.every((item) => item.actualWeightKg !== null);
-  const recycling = request.recyclingDetails;
-  const recyclingTotal = recycling ? recycling.recycledWeightKg + recycling.nonRecycledWeightKg : 0;
-  const recycledPercent = recycling && recyclingTotal > 0 ? Math.round((recycling.recycledWeightKg / recyclingTotal) * 100) : 0;
 
   return (
     <div className="space-y-6">
@@ -111,34 +108,7 @@ export function RequestDetailView({ request, viewer, actions }: { request: Reque
           ) : null}
 
           <InfoCard title="Recycling summary">
-            {recycling ? (
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-lg border border-emerald-100 bg-emerald-50 p-3">
-                    <p className="text-xs font-medium text-emerald-700">Recycled</p>
-                    <p className="mt-1 text-base font-bold text-emerald-900">{formatKg(recycling.recycledWeightKg)}</p>
-                  </div>
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                    <p className="text-xs font-medium text-slate-500">Non-recycled</p>
-                    <p className="mt-1 text-base font-bold text-slate-800">{formatKg(recycling.nonRecycledWeightKg)}</p>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between text-xs text-slate-500">
-                    <span>Recycling rate</span>
-                    <span className="font-semibold text-emerald-700">{recycledPercent}%</span>
-                  </div>
-                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`${recycledPercent}% recycled`}>
-                    <div className="h-full rounded-full bg-emerald-600" style={{ width: `${recycledPercent}%` }} />
-                  </div>
-                </div>
-                {recycling.centerName ? <Row label="Recycling center" value={recycling.centerName} /> : null}
-                <Row label="Processed on" value={formatDateTime(recycling.processedAt)} />
-                {recycling.notes ? <Row label="Notes" value={recycling.notes} /> : null}
-              </div>
-            ) : (
-              <p className="text-slate-500">The recycled and non-recycled quantities appear here after the waste has been processed.</p>
-            )}
+            <p className="text-slate-500">The recycled and non-recycled quantities appear here after the waste has been processed.</p>
           </InfoCard>
         </div>
 
@@ -147,12 +117,6 @@ export function RequestDetailView({ request, viewer, actions }: { request: Reque
             <Row label="Estimated fee" value={formatBDT(request.estimatedFee)} />
             <Row label="Final fee" value={request.finalFee === null ? "After collection" : formatBDT(request.finalFee)} />
             <Row label="Total weight" value={formatKg(request.totalActualKg ?? request.totalEstimatedKg)} />
-            {request.paymentDetails ? (
-              <>
-                <Row label="Amount paid" value={formatBDT(request.paymentDetails.amount)} />
-                <Row label="Paid on" value={formatDateTime(request.paymentDetails.paidAt)} />
-              </>
-            ) : null}
             <p className="pt-1 text-xs text-slate-500">The final fee uses the actual collected weight and the prices saved when the request was made.</p>
           </InfoCard>
 

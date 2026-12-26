@@ -31,13 +31,6 @@ export interface Area {
   createdAt: string | null;
 }
 
-export interface RecyclingCenterItem {
-  _id: string;
-  name: string;
-  address: string;
-  city: string;
-}
-
 export interface OperatorItem {
   _id: string;
   name: string;
@@ -109,15 +102,6 @@ export interface RequestDetail {
   };
   schedule: { date: string; timeSlot: string } | null;
   collectionDetails: { collectedAt: string; notes: string | null; proofImageUrl: string | null } | null;
-  paymentDetails: { paidAt: string; amount: number } | null;
-  recyclingDetails: {
-    processedAt: string;
-    recycledWeightKg: number;
-    nonRecycledWeightKg: number;
-    centerId: string | null;
-    centerName: string | null;
-    notes: string | null;
-  } | null;
   rejectionReason: string | null;
   statusHistory: { status: RequestStatus; at: string; byRole: string; note: string | null }[];
   createdAt: string;
