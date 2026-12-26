@@ -13,6 +13,7 @@ import { apiErrorMessage, apiRequest } from "@/lib/api";
 import type { RequestDetail } from "@/lib/api-types";
 import { useApiResource } from "@/lib/list-query";
 import { CUSTOMER_CANCELLABLE } from "@/lib/request-ui";
+import { PayNowButton } from "./PayNowButton";
 
 export function CustomerRequestDetail({ id }: { id: string }) {
   const { data, error, loading, reload } = useApiResource<RequestDetail>(`/requests/my/${id}`);
@@ -48,11 +49,16 @@ export function CustomerRequestDetail({ id }: { id: string }) {
         request={data}
         viewer="CUSTOMER"
         actions={
-          CUSTOMER_CANCELLABLE.includes(data.status) ? (
-            <Button type="button" variant="outline" size="sm" onClick={() => setConfirming(true)} className="border-rose-200 text-rose-700 hover:bg-rose-50">
-              Cancel request
-            </Button>
-          ) : null
+          <>
+            {data.status === "AWAITING_PAYMENT" ? (
+              <PayNowButton requestId={data._id} paymentStatus={data.paymentStatus} onChanged={reload} />
+            ) : null}
+            {CUSTOMER_CANCELLABLE.includes(data.status) ? (
+              <Button type="button" variant="outline" size="sm" onClick={() => setConfirming(true)} className="border-rose-200 text-rose-700 hover:bg-rose-50">
+                Cancel request
+              </Button>
+            ) : null}
+          </>
         }
       />
 
