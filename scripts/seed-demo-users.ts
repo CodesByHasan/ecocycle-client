@@ -4,11 +4,11 @@ import { MongoClient } from "mongodb";
 
 const DEMO_USERS = [
   { name: "Demo Customer", email: "customer.demo@ecocycle.example", phone: "+8801711000001", role: "CUSTOMER" },
-  { name: "Demo Operator", email: "operator.demo@ecocycle.example", phone: "+8801711000002", role: "OPERATOR" },
+  { name: "Demo Operator", email: "operator.demo@ecocycle.com", phone: "+8801711000002", role: "OPERATOR" },
 ] as const;
 
 async function main() {
-  const { DATABASE_URL, BETTER_AUTH_SECRET, DEMO_PASSWORD } = process.env;
+  const { DATABASE_URL, BETTER_AUTH_SECRET, DEMO_PASSWORD, DEMO_OPERATOR_PASSWORD } = process.env;
 
   if (!DATABASE_URL || !BETTER_AUTH_SECRET || !DEMO_PASSWORD) {
     console.error("DATABASE_URL, BETTER_AUTH_SECRET and DEMO_PASSWORD are required.");
@@ -31,8 +31,9 @@ async function main() {
 
   try {
     for (const demo of DEMO_USERS) {
+      const password = demo.role === "OPERATOR" ? DEMO_OPERATOR_PASSWORD || DEMO_PASSWORD : DEMO_PASSWORD;
       if (!(await users.findOne({ email: demo.email }))) {
-        await auth.api.signUpEmail({ body: { name: demo.name, email: demo.email, password: DEMO_PASSWORD } });
+        await auth.api.signUpEmail({ body: { name: demo.name, email: demo.email, password } });
         console.log(`Created ${demo.email}`);
       }
       await users.updateOne(
