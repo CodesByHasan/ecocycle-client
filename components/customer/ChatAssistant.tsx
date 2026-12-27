@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Loader2, Send, Sparkles, User } from "lucide-react";
-import { ApiError, apiErrorMessage, apiRequest } from "@/lib/api";
+import { ApiError, apiErrorMessage, apiRequest, publicApiRequest } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { ChatMarkdown } from "./ChatMarkdown";
 
@@ -22,7 +22,7 @@ const SUGGESTIONS = [
   "Give me tips to reduce waste",
 ];
 
-export function ChatAssistant() {
+export function ChatAssistant({ publicMode = false }: { publicMode?: boolean }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
@@ -48,10 +48,16 @@ export function ChatAssistant() {
     setPending(true);
 
     try {
-      const data = await apiRequest<{ reply: string }>("/chat", {
-        method: "POST",
-        body: JSON.stringify({ message: content, history }),
-      });
+      const payload = { message: content, history };
+      const data = publicMode
+        ? await publicApiRequest<{ reply: string }>("/chat/public", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          })
+        : await apiRequest<{ reply: string }>("/chat", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
       setMessages((current) => [
         ...current,
         { id: nextId.current++, role: "assistant", content: data.reply },

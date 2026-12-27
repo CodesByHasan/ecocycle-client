@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/about", label: "About Us" },
   { href: "/services", label: "Services" },
   { href: "/waste-categories", label: "Categories" },
+  { href: "/assistant", label: "AI Assistant" },
 ];
 
 export function NavbarView({ user }: { user: MenuUser | null }) {
@@ -32,7 +33,7 @@ export function NavbarView({ user }: { user: MenuUser | null }) {
           <span className="text-lg font-bold tracking-tight">EcoCycle</span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -66,7 +67,7 @@ export function NavbarView({ user }: { user: MenuUser | null }) {
             onClick={() => setOpen((value) => !value)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
-            className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 md:hidden"
+            className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -74,7 +75,7 @@ export function NavbarView({ user }: { user: MenuUser | null }) {
       </div>
 
       {open ? (
-        <nav aria-label="Mobile" className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+        <nav aria-label="Mobile" className="border-t border-slate-200 bg-white px-4 py-3 lg:hidden">
           <ul className="space-y-1">
             {links.map((link) => (
               <li key={link.href}>

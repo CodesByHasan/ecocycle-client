@@ -144,8 +144,8 @@ const authedSend = async <T>(path: string, init?: RequestInit, forceRefresh = fa
 };
 
 /** For endpoints open to signed-out visitors. */
-export const publicApiRequest = async <T>(path: string): Promise<T> => {
-  const body = await send<T>(path, buildHeaders());
+export const publicApiRequest = async <T>(path: string, init?: RequestInit): Promise<T> => {
+  const body = await send<T>(path, buildHeaders(init), init);
   return body.data;
 };
 
