@@ -3,7 +3,7 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { MongoClient } from "mongodb";
 
 const DEMO_USERS = [
-  { name: "Demo Customer", email: "customer.demo@ecocycle.example", phone: "+8801711000001", role: "CUSTOMER" },
+  { name: "Demo Customer", email: "customer@ecocycle.com", phone: "+8801711000001", role: "CUSTOMER" },
   { name: "Demo Operator", email: "operator.demo@ecocycle.com", phone: "+8801711000002", role: "OPERATOR" },
 ] as const;
 
