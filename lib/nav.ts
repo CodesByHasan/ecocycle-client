@@ -6,6 +6,7 @@ import {
   MapPin,
   PackagePlus,
   Recycle,
+  Sparkles,
   Tags,
   UserRound,
   Users,
@@ -26,6 +27,7 @@ export const NAV_ITEMS: Record<AppRole, NavItem[]> = {
     { href: "/dashboard/request-pickup", label: "Request pickup", icon: PackagePlus },
     { href: "/dashboard/requests", label: "My requests", icon: ClipboardList },
     { href: "/dashboard/payments", label: "Payments", icon: CreditCard },
+    { href: "/dashboard/assistant", label: "AI assistant", icon: Sparkles },
     { href: "/dashboard/profile", label: "Profile", icon: UserRound },
   ],
   OPERATOR: [
