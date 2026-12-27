@@ -196,3 +196,13 @@ export interface AdminDashboard {
   areaWise: { area: string; city: string; requests: number; kg: number }[];
   centers: { name: string; processedKg: number; recyclableKg: number; records: number; rate: number }[];
 }
+
+export interface MeProfile {
+  _id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  image: string | null;
+  role: "CUSTOMER" | "OPERATOR" | "ADMIN";
+  status: "ACTIVE" | "INACTIVE";
+}
