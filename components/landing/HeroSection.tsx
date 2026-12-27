@@ -1,43 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Leaf, Recycle } from "lucide-react";
+import { Leaf } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-
-const BINS = [
-  { label: "Plastic", color: "bg-sky-600" },
-  { label: "Paper", color: "bg-amber-500" },
-  { label: "Glass", color: "bg-emerald-600" },
-];
-
-/** A drawn banner: sorted bins under the recycling symbol (replace with a photo at public/hero.jpg if you prefer). */
-function HeroBanner() {
-  return (
-    <div
-      role="img"
-      aria-label="Illustration of sorted recycling bins under a recycling symbol"
-      className="relative mx-auto w-full max-w-md rounded-3xl bg-gradient-to-br from-emerald-100 to-emerald-50 p-8 shadow-sm ring-1 ring-emerald-200"
-    >
-      <div className="mx-auto flex size-28 items-center justify-center rounded-full bg-white text-emerald-600 shadow-sm ring-1 ring-emerald-200">
-        <Recycle className="size-16" strokeWidth={1.5} aria-hidden="true" />
-      </div>
-      <div className="mt-8 grid grid-cols-3 gap-4" aria-hidden="true">
-        {BINS.map((bin) => (
-          <div key={bin.label} className="flex flex-col items-center">
-            <div className={cn("h-2.5 w-[110%] rounded-t-md", bin.color, "brightness-90")} />
-            <div
-              className={cn(
-                "flex h-24 w-full items-center justify-center rounded-b-lg text-xs font-semibold text-white",
-                bin.color
-              )}
-            >
-              {bin.label}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export function HeroSection({ pickupHref }: { pickupHref: string }) {
   return (
@@ -65,7 +30,17 @@ export function HeroSection({ pickupHref }: { pickupHref: string }) {
             </Link>
           </div>
         </div>
-        <HeroBanner />
+        <div className="relative mx-auto w-full max-w-md lg:max-w-lg">
+          <Image
+            src="/hero-banner.webp"
+            alt="Sorted recycling bins for plastic, paper and glass beneath a recycling symbol"
+            width={1200}
+            height={900}
+            priority
+            sizes="(min-width: 1024px) 512px, (min-width: 640px) 448px, 100vw"
+            className="h-auto w-full rounded-3xl shadow-sm ring-1 ring-emerald-200"
+          />
+        </div>
       </div>
     </section>
   );

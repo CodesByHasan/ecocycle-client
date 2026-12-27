@@ -1,21 +1,23 @@
 import Link from "next/link";
 import { Mail, Phone, Recycle } from "lucide-react";
+import { loadCategories } from "@/lib/public-data";
 
 const QUICK_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
   { href: "/services", label: "Services" },
   { href: "/waste-categories", label: "Waste Categories" },
+  { href: "/assistant", label: "AI Assistant" },
 ];
-
-const CATEGORY_LINKS = ["Plastic", "Paper", "Glass", "Metal", "Electronics"];
 
 const SOCIAL_LINKS = [
   { href: "https://facebook.com", label: "Facebook" },
   { href: "https://linkedin.com", label: "LinkedIn" },
 ];
 
-export function Footer() {
+export async function Footer() {
+  const { data: categories } = await loadCategories();
+  const categoryLinks = categories.slice(0, 5);
   return (
     <footer className="mt-auto border-t border-slate-200 bg-slate-950 text-slate-300">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
@@ -49,13 +51,30 @@ export function Footer() {
           <div>
             <h3 className="text-xs font-semibold tracking-wider text-white uppercase">Waste categories</h3>
             <ul className="mt-3 space-y-2 text-sm">
-              {CATEGORY_LINKS.map((name) => (
-                <li key={name}>
+              {categoryLinks.length > 0 ? (
+                <>
+                  {categoryLinks.map((category) => (
+                    <li key={category._id}>
+                      <Link href={`/waste-categories#category-${category._id}`} className="hover:text-white">
+                        {category.name}
+                      </Link>
+                    </li>
+                  ))}
+                  {categories.length > categoryLinks.length ? (
+                    <li>
+                      <Link href="/waste-categories" className="font-medium text-emerald-400 hover:text-emerald-300">
+                        View all categories
+                      </Link>
+                    </li>
+                  ) : null}
+                </>
+              ) : (
+                <li>
                   <Link href="/waste-categories" className="hover:text-white">
-                    {name}
+                    View waste categories
                   </Link>
                 </li>
-              ))}
+              )}
             </ul>
           </div>
 
