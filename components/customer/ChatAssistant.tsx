@@ -41,7 +41,8 @@ export function ChatAssistant({ publicMode = false }: { publicMode?: boolean }) 
     const history = messages
       .filter((m) => !m.isError)
       .slice(-10)
-      .map(({ role, content: text }) => ({ role, content: text }));
+      .map(({ role, content: text }) => ({ role, content: text.trim().slice(0, MAX_LENGTH) }))
+      .filter((turn) => turn.content.length > 0);
 
     setMessages((current) => [...current, { id: nextId.current++, role: "user", content }]);
     setInput("");

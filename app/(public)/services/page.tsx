@@ -90,7 +90,7 @@ export default async function ServicesPage() {
             {categories.data.map((category) => (
               <li
                 key={category._id}
-                className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                className="flex min-w-0 items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

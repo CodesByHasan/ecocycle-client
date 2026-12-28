@@ -50,7 +50,8 @@ function ProfileEditor({ profile, onSaved }: { profile: MeProfile; onSaved: () =
         body: JSON.stringify({
           name: values.name,
           ...(values.phone ? { phone: normalizeBdPhone(values.phone) } : {}),
-          image,
+          // Google profile photos are not on our upload host, so only send image when the user changes it.
+          ...(image !== profile.image ? { image } : {}),
         }),
       });
       toast.success("Profile updated.");

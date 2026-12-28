@@ -24,7 +24,7 @@ import { useApiList, useListQuery, useSearchInput } from "@/lib/list-query";
 const formSchema = z.object({
   name: z.string().trim().min(2, "Area name must be at least 2 characters").max(80),
   city: z.string().trim().min(2, "City or district is required").max(80),
-  description: z.string().trim().max(300, "Description is too long"),
+  description: z.string().trim().min(1, "Description is required").max(300, "Description is too long"),
   isActive: z.boolean(),
 });
 type FormValues = z.infer<typeof formSchema>;
@@ -64,7 +64,7 @@ function AreaFormDialog({ area, onClose, onSaved }: { area: Area | null; onClose
           <Input id="city" {...register("city")} aria-invalid={!!errors.city} />
         </Field>
         <Field id="description" label="Short description" error={errors.description?.message}>
-          <Textarea id="description" {...register("description")} />
+          <Textarea id="description" {...register("description")} aria-invalid={!!errors.description} />
         </Field>
         <Field id="isActive" label="Status">
           <Select id="isActive" value={String(watch("isActive"))} onChange={(event) => setValue("isActive", event.target.value === "true")}>

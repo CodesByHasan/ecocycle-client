@@ -1,3 +1,6 @@
+"use client";
+
+import { motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +14,13 @@ const TONES = {
 
 export function StatCard({ label, value, icon: Icon, tone = "emerald" }: { label: string; value: string | number; icon: LucideIcon; tone?: keyof typeof TONES }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -2 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">{label}</p>
@@ -21,6 +30,6 @@ export function StatCard({ label, value, icon: Icon, tone = "emerald" }: { label
           <Icon className="size-5" aria-hidden="true" />
         </span>
       </div>
-    </div>
+    </motion.div>
   );
 }

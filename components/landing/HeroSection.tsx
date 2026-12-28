@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Leaf } from "lucide-react";
+import { Reveal } from "@/components/motion/Reveal";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -8,7 +9,7 @@ export function HeroSection({ pickupHref }: { pickupHref: string }) {
   return (
     <section className="bg-gradient-to-b from-emerald-50 to-white">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
-        <div>
+        <Reveal>
           <p className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
             <Leaf className="size-3.5" aria-hidden="true" /> Smart waste collection and recycling
           </p>
@@ -29,8 +30,8 @@ export function HeroSection({ pickupHref }: { pickupHref: string }) {
               Explore Services
             </Link>
           </div>
-        </div>
-        <div className="relative mx-auto w-full max-w-md lg:max-w-lg">
+        </Reveal>
+        <Reveal delay={0.1} className="relative mx-auto w-full max-w-md lg:max-w-lg">
           <Image
             src="/hero-banner.webp"
             alt="Sorted recycling bins for plastic, paper and glass beneath a recycling symbol"
@@ -40,7 +41,7 @@ export function HeroSection({ pickupHref }: { pickupHref: string }) {
             sizes="(min-width: 1024px) 512px, (min-width: 640px) 448px, 100vw"
             className="h-auto w-full rounded-3xl shadow-sm ring-1 ring-emerald-200"
           />
-        </div>
+        </Reveal>
       </div>
     </section>
   );
