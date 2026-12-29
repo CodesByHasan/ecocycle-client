@@ -31,7 +31,7 @@ export default function PrivacyPolicyPage() {
       </section>
       <section>
         <h2>Contact</h2>
-        <p className="mt-2">Questions about your data? Email support@ecocycle.example.</p>
+        <p className="mt-2">Questions about your data? Email hasanmh9988770@gmail.com.</p>
       </section>
     </ProsePage>
   );

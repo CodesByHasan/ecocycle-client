@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, Phone, Recycle } from "lucide-react";
+import { Mail, MapPin, Recycle } from "lucide-react";
 import { loadCategories } from "@/lib/public-data";
 
 const QUICK_LINKS = [
@@ -82,10 +82,10 @@ export async function Footer() {
             <h3 className="text-xs font-semibold tracking-wider text-white uppercase">Contact</h3>
             <ul className="mt-3 space-y-2 text-sm text-slate-400">
               <li className="flex items-center gap-2">
-                <Mail className="size-4" aria-hidden="true" /> support@ecocycle.example
+                <Mail className="size-4" aria-hidden="true" /> <a href="mailto:hasanmh9988770@gmail.com" className="hover:text-white">hasanmh9988770@gmail.com</a>
               </li>
               <li className="flex items-center gap-2">
-                <Phone className="size-4" aria-hidden="true" /> +880 1700-000000
+                <MapPin className="size-4" aria-hidden="true" /> Dhaka, Bangladesh
               </li>
             </ul>
             <ul className="mt-4 flex flex-wrap gap-2">

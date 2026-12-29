@@ -78,7 +78,7 @@ function ProfileEditor({ profile, onSaved }: { profile: MeProfile; onSaved: () =
         <Input id="email" value={profile.email} readOnly disabled />
       </Field>
 
-      <Field id="phone" label="Phone number" error={errors.phone?.message}>
+      <Field id="phone" label="Phone number" hint={profile.phone ? undefined : "Add your phone number so the operator can contact you about pickups."} error={errors.phone?.message}>
         <Input
           id="phone"
           type="tel"
