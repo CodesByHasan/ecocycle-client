@@ -34,7 +34,7 @@ export function CustomerOverview() {
         <StatCard label="Total requests" value={data.cards.totalRequests} icon={ClipboardList} tone="emerald" />
         <StatCard label="Pending" value={data.cards.pending} icon={Clock} tone="amber" />
         <StatCard label="Scheduled" value={data.cards.scheduled} icon={CalendarClock} tone="sky" />
-        <StatCard label="Completed collections" value={data.cards.completedCollections} icon={CheckCircle2} tone="violet" />
+        <StatCard label="Collected pickups" value={data.cards.completedCollections} icon={CheckCircle2} tone="violet" />
         <StatCard label="Total waste collected" value={formatKg(data.cards.totalWasteKg)} icon={Scale} tone="emerald" />
         <StatCard label="Total paid" value={formatBDT(data.cards.totalPaid)} icon={CreditCard} tone="slate" />
       </div>

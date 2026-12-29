@@ -16,8 +16,8 @@ Public registration always creates a Customer account. The Admin account is crea
 
 ## Workflow
 
-`REQUESTED → APPROVED → SCHEDULED → AWAITING_PAYMENT → PAID → COMPLETED`
-(with `REJECTED` / `CANCELLED` before collection). Collection is recorded in the status history/timeline as the request moves to `AWAITING_PAYMENT`. Request status and payment status (`UNPAID / PENDING / PAID / FAILED`) are tracked separately.
+`REQUESTED → APPROVED → SCHEDULED → COLLECTED → AWAITING_PAYMENT → PAID → COMPLETED`
+(with `REJECTED` / `CANCELLED` before collection; Admin can reject or cancel, Customer can cancel). Request status and payment status (`UNPAID / PENDING / PAID / FAILED`) are tracked separately.
 
 The estimated fee uses estimated weight; the final fee is calculated on the server as **actual weight × the price per kg saved when the request was made**, so later price changes never change an existing request.
 
@@ -43,5 +43,5 @@ Demo Admin / Operator / Customer credentials are provided with the assignment su
 
 ## Notes
 
-- Category prices should stay high enough that a normal pickup clears Stripe's minimum online payment (about ৳60); the API returns a clear message for fees below it.
+- Minimum service charge: Stripe rejects checkouts below its minimum, so a calculated final fee under ৳70 is charged at the ৳70 minimum service charge for online payment. The calculated final fee stays on the request; the payment record stores the amount actually charged. This is shown to the customer before paying.
 - The AI waste assistant (`/assistant`) answers from live categories/service areas via the API's Gemini endpoint and cannot see private requests or payments.

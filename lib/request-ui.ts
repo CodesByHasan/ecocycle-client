@@ -46,6 +46,7 @@ export const PAYMENT_STATUS_OPTIONS = Object.entries(PAYMENT_STATUS_LABELS) as [
 
 export const CUSTOMER_CANCELLABLE: RequestStatus[] = ["REQUESTED", "APPROVED", "SCHEDULED"];
 export const ADMIN_REJECTABLE: RequestStatus[] = ["REQUESTED", "APPROVED", "SCHEDULED"];
+export const ADMIN_CANCELLABLE: RequestStatus[] = ["REQUESTED", "APPROVED", "SCHEDULED"];
 export const ADMIN_REASSIGNABLE: RequestStatus[] = ["APPROVED", "SCHEDULED"];
 
 export const SORT_OPTIONS: [string, string][] = [

@@ -51,7 +51,7 @@ export function CustomerRequestDetail({ id }: { id: string }) {
         actions={
           <>
             {data.status === "AWAITING_PAYMENT" ? (
-              <PayNowButton requestId={data._id} paymentStatus={data.paymentStatus} onChanged={reload} />
+              <PayNowButton requestId={data._id} paymentStatus={data.paymentStatus} finalFee={data.finalFee} onChanged={reload} />
             ) : null}
             {CUSTOMER_CANCELLABLE.includes(data.status) ? (
               <Button type="button" variant="outline" size="sm" onClick={() => setConfirming(true)} className="border-rose-200 text-rose-700 hover:bg-rose-50">

@@ -15,9 +15,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { apiErrorMessage, apiRequest } from "@/lib/api";
 import type { OperatorItem, RequestDetail } from "@/lib/api-types";
 import { useApiList, useApiResource } from "@/lib/list-query";
-import { ADMIN_REASSIGNABLE, ADMIN_REJECTABLE } from "@/lib/request-ui";
+import { ADMIN_CANCELLABLE, ADMIN_REASSIGNABLE, ADMIN_REJECTABLE } from "@/lib/request-ui";
 
-type DialogKind = "approve" | "reassign" | "reject" | null;
+type DialogKind = "approve" | "reassign" | "reject" | "cancel" | null;
 
 function AssignDialog({ requestId, mode, onClose, onDone }: { requestId: string; mode: "approve" | "reassign"; onClose: () => void; onDone: () => void }) {
   const operators = useApiList<OperatorItem>("/admin/operators", "status=ACTIVE&limit=100&sort=name");
@@ -103,6 +103,44 @@ function RejectDialog({ requestId, onClose, onDone }: { requestId: string; onClo
   );
 }
 
+function CancelDialog({ requestId, onClose, onDone }: { requestId: string; onClose: () => void; onDone: () => void }) {
+  const [reason, setReason] = useState("");
+  const [pending, setPending] = useState(false);
+
+  const submit = async () => {
+    setPending(true);
+    try {
+      await apiRequest(`/admin/requests/${requestId}/cancel`, {
+        method: "PATCH",
+        body: JSON.stringify(reason.trim() ? { reason: reason.trim() } : {}),
+      });
+      toast.success("Request cancelled.");
+      onDone();
+    } catch (error) {
+      toast.error(apiErrorMessage(error));
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <Dialog title="Cancel request" onClose={onClose}>
+      <div className="space-y-4">
+        <Field id="cancel-reason" label="Cancellation reason (optional)" hint="The customer will see this reason.">
+          <Textarea id="cancel-reason" value={reason} onChange={(event) => setReason(event.target.value)} maxLength={300} />
+        </Field>
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose} disabled={pending}>Back</Button>
+          <Button type="button" onClick={submit} disabled={pending} className="bg-rose-600 text-white hover:bg-rose-700">
+            {pending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+            Cancel request
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
 export function AdminRequestDetail({ id }: { id: string }) {
   const { data, error, loading, reload } = useApiResource<RequestDetail>(`/admin/requests/${id}`);
   const [dialog, setDialog] = useState<DialogKind>(null);
@@ -139,12 +177,18 @@ export function AdminRequestDetail({ id }: { id: string }) {
                 Reject
               </Button>
             ) : null}
+            {ADMIN_CANCELLABLE.includes(data.status) ? (
+              <Button type="button" variant="outline" size="sm" onClick={() => setDialog("cancel")} className="border-rose-200 text-rose-700 hover:bg-rose-50">
+                Cancel
+              </Button>
+            ) : null}
           </>
         }
       />
 
       {dialog === "approve" || dialog === "reassign" ? <AssignDialog requestId={id} mode={dialog} onClose={() => setDialog(null)} onDone={done} /> : null}
       {dialog === "reject" ? <RejectDialog requestId={id} onClose={() => setDialog(null)} onDone={done} /> : null}
+      {dialog === "cancel" ? <CancelDialog requestId={id} onClose={() => setDialog(null)} onDone={done} /> : null}
     </div>
   );
 }

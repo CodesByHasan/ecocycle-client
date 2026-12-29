@@ -115,7 +115,7 @@ function CollectCard({ request, onDone }: { request: RequestDetail; onDone: () =
           ...(proof ? { proofImageUrl: proof } : {}),
         }),
       });
-      toast.success("Collection recorded. The final fee was sent to the customer.");
+      toast.success("Collection recorded. Confirm the final fee to request payment.");
     } catch (error) {
       toast.error(apiErrorMessage(error));
     } finally {
@@ -183,6 +183,35 @@ function CollectCard({ request, onDone }: { request: RequestDetail; onDone: () =
   );
 }
 
+function ConfirmFeeCard({ request, onDone }: { request: RequestDetail; onDone: () => void }) {
+  const [pending, setPending] = useState(false);
+
+  const submit = async () => {
+    setPending(true);
+    try {
+      await apiRequest(`/operator/requests/${request._id}/confirm-fee`, { method: "PATCH" });
+      toast.success("Final fee confirmed. The customer can now pay.");
+      onDone();
+    } catch (error) {
+      toast.error(apiErrorMessage(error));
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <Card
+      title="Confirm final fee"
+      description={`Waste is collected and weighed. Confirm the final fee of ${formatBDT(request.finalFee ?? 0)} to request payment from the customer.`}
+    >
+      <Button type="button" size="sm" onClick={submit} disabled={pending} className="bg-emerald-600 text-white hover:bg-emerald-700">
+        {pending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+        Confirm final fee
+      </Button>
+    </Card>
+  );
+}
+
 export function OperatorRequestDetail({ id }: { id: string }) {
   const { data, error, loading, reload } = useApiResource<RequestDetail>(`/operator/requests/${id}`);
 
@@ -197,6 +226,7 @@ export function OperatorRequestDetail({ id }: { id: string }) {
 
       {data.status === "APPROVED" || data.status === "SCHEDULED" ? <ScheduleCard key={data.updatedAt} request={data} onDone={reload} /> : null}
       {data.status === "SCHEDULED" ? <CollectCard key={`collect-${data.updatedAt}`} request={data} onDone={reload} /> : null}
+      {data.status === "COLLECTED" ? <ConfirmFeeCard key={`confirm-${data.updatedAt}`} request={data} onDone={reload} /> : null}
 
       <RequestDetailView request={data} viewer="OPERATOR" />
     </div>

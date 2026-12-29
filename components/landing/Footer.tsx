@@ -11,8 +11,8 @@ const QUICK_LINKS = [
 ];
 
 const SOCIAL_LINKS = [
-  { href: "https://facebook.com", label: "Facebook" },
-  { href: "https://linkedin.com", label: "LinkedIn" },
+  { href: "https://github.com/CodesByHasan", label: "GitHub" },
+  { href: "https://www.linkedin.com/in/mehedi-m-hasan", label: "LinkedIn" },
 ];
 
 export async function Footer() {
@@ -96,13 +96,6 @@ export async function Footer() {
                   </a>
                 </li>
               ))}
-              <li>
-                <a href="https://x.com" target="_blank" rel="noreferrer" aria-label="X" className="flex size-7 items-center justify-center rounded-full border border-slate-700 hover:border-slate-500 hover:text-white">
-                  <svg viewBox="0 0 24 24" className="size-3.5 fill-current" aria-hidden="true">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </a>
-              </li>
             </ul>
           </div>
         </div>
